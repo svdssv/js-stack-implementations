@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>堆栈实现测试</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+        
+        .test-section h2 {
+            color: #555;
+            margin-top: 0;
+        }
+        
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        #output {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .demo-section {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .demo-box {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: white;
+        }
+        
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            margin: 5px;
+        }
+        
+        .stack-display {
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 3px;
+            margin: 10px 0;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>JavaScript 堆栈实现测试</h1>
+        
+        <div class="test-section">
+            <h2>自动测试</h2>
+            <p>点击下面的按钮运行自动测试，验证三种堆栈实现的功能：</p>
+            <button onclick="runAllTests()">运行所有测试</button>
+            <button onclick="runPerformanceTest()">运行性能测试</button>
+            <button onclick="clearOutput()">清空输出</button>
+        </div>
+        
+        <div class="demo-section">
+            <div class="demo-box">
+                <h3>函数闭包堆栈</h3>
+                <input type="text" id="closureInput" placeholder="输入值">
+                <button onclick="closurePush()">入栈</button>
+                <button onclick="closurePop()">出栈</button>
+                <button onclick="closurePeek()">查看栈顶</button>
+                <button onclick="closureClear()">清空</button>
+                <div class="stack-display" id="closureDisplay">空栈</div>
+            </div>
+            
+            <div class="demo-box">
+                <h3>原型堆栈</h3>
+                <input type="text" id="prototypeInput" placeholder="输入值">
+                <button onclick="prototypePush()">入栈</button>
+                <button onclick="prototypePop()">出栈</button>
+                <button onclick="prototypePeek()">查看栈顶</button>
+                <button onclick="prototypeClear()">清空</button>
+                <div class="stack-display" id="prototypeDisplay">空栈</div>
+            </div>
+            
+            <div class="demo-box">
+                <h3>ES6类堆栈</h3>
+                <input type="text" id="classInput" placeholder="输入值">
+                <button onclick="classPush()">入栈</button>
+                <button onclick="classPop()">出栈</button>
+                <button onclick="classPeek()">查看栈顶</button>
+                <button onclick="classClear()">清空</button>
+                <div class="stack-display" id="classDisplay">空栈</div>
+            </div>
+        </div>
+        
+        <div id="output"></div>
+    </div>
+
+    <!-- 引入三种堆栈实现 -->
+    <script src="closure-stack.js"></script>
+    <script src="prototype-stack.js"></script>
+    <script src="class-stack.js"></script>
+    
+    <script>
+        // 创建三种堆栈实例
+        const closureStack = createStack();
+        const prototypeStack = new Stack();
+        const classStack = new window.Stack();
+        
+        // 输出函数
+        function output(text) {
+            const outputDiv = document.getElementById('output');
+            outputDiv.textContent += text + '\n';
+            outputDiv.scrollTop = outputDiv.scrollHeight;
+        }
+        
+        function clearOutput() {
+            document.getElementById('output').textContent = '';
+        }
+        
+        // 更新显示
+        function updateDisplay(stack, displayId) {
+            const display = document.getElementById(displayId);
+            if (stack.isEmpty()) {
+                display.textContent = '空栈';
+            } else {
+                display.textContent = stack.toString();
+            }
+        }
+        
+        // 函数闭包堆栈操作
+        function closurePush() {
+            const input = document.getElementById('closureInput');
+            const value = input.value.trim();
+            if (value) {
+                closureStack.push(value);
+                input.value = '';
+                updateDisplay(closureStack, 'closureDisplay');
+                output(`函数闭包堆栈: 入栈 "${value}"`);
+            }
+        }
+        
+        function closurePop() {
+            try {
+                const value = closureStack.pop();
+                updateDisplay(closureStack, 'closureDisplay');
+                output(`函数闭包堆栈: 出栈 "${value}"`);
+            } catch (e) {
+                output(`函数闭包堆栈: ${e.message}`);
+            }
+        }
+        
+        function closurePeek() {
+            try {
+                const value = closureStack.peek();
+                output(`函数闭包堆栈: 栈顶元素 "${value}"`);
+            } catch (e) {
+                output(`函数闭包堆栈: ${e.message}`);
+            }
+        }
+        
+        function closureClear() {
+            closureStack.clear();
+            updateDisplay(closureStack, 'closureDisplay');
+            output('函数闭包堆栈: 已清空');
+        }
+        
+        // 原型堆栈操作
+        function prototypePush() {
+            const input = document.getElementById('prototypeInput');
+            const value = input.value.trim();
+            if (value) {
+                prototypeStack.push(value);
+                input.value = '';
+                updateDisplay(prototypeStack, 'prototypeDisplay');
+                output(`原型堆栈: 入栈 "${value}"`);
+            }
+        }
+        
+        function prototypePop() {
+            try {
+                const value = prototypeStack.pop();
+                updateDisplay(prototypeStack, 'prototypeDisplay');
+                output(`原型堆栈: 出栈 "${value}"`);
+            } catch (e) {
+                output(`原型堆栈: ${e.message}`);
+            }
+        }
+        
+        function prototypePeek() {
+            try {
+                const value = prototypeStack.peek();
+                output(`原型堆栈: 栈顶元素 "${value}"`);
+            } catch (e) {
+                output(`原型堆栈: ${e.message}`);
+            }
+        }
+        
+        function prototypeClear() {
+            prototypeStack.clear();
+            updateDisplay(prototypeStack, 'prototypeDisplay');
+            output('原型堆栈: 已清空');
+        }
+        
+        // ES6类堆栈操作
+        function classPush() {
+            const input = document.getElementById('classInput');
+            const value = input.value.trim();
+            if (value) {
+                classStack.push(value);
+                input.value = '';
+                updateDisplay(classStack, 'classDisplay');
+                output(`ES6类堆栈: 入栈 "${value}"`);
+            }
+        }
+        
+        function classPop() {
+            try {
+                const value = classStack.pop();
+                updateDisplay(classStack, 'classDisplay');
+                output(`ES6类堆栈: 出栈 "${value}"`);
+            } catch (e) {
+                output(`ES6类堆栈: ${e.message}`);
+            }
+        }
+        
+        function classPeek() {
+            try {
+                const value = classStack.peek();
+                output(`ES6类堆栈: 栈顶元素 "${value}"`);
+            } catch (e) {
+                output(`ES6类堆栈: ${e.message}`);
+            }
+        }
+        
+        function classClear() {
+            classStack.clear();
+            updateDisplay(classStack, 'classDisplay');
+            output('ES6类堆栈: 已清空');
+        }
+        
+        // 自动测试函数
+        function testStackImplementation(stack, name) {
+            output(`\n=== 测试 ${name} ===`);
+            
+            try {
+                // 测试基本操作
+                output(`初始状态: isEmpty=${stack.isEmpty()}, size=${stack.size()}`);
+                
+                stack.push(1).push(2).push(3);
+                output(`入栈1,2,3后: ${stack.toString()}`);
+                
+                const top = stack.peek();
+                output(`栈顶元素: ${top}`);
+                
+                const popped = stack.pop();
+                output(`出栈元素: ${popped}, 当前状态: ${stack.toString()}`);
+                
+                stack.clear();
+                output(`清空后: ${stack.toString()}`);
+                
+                output(`✅ ${name} 测试通过!`);
+                
+            } catch (error) {
+                output(`❌ ${name} 测试失败: ${error.message}`);
+            }
+        }
+        
+        function runAllTests() {
+            output('开始运行自动测试...\n');
+            
+            // 创建新的测试实例
+            const testClosureStack = createStack();
+            const testPrototypeStack = new Stack();
+            const testClassStack = new window.Stack();
+            
+            testStackImplementation(testClosureStack, '函数闭包');
+            testStackImplementation(testPrototypeStack, '原型方式');
+            testStackImplementation(testClassStack, 'ES6类');
+            
+            output('\n所有测试完成!');
+        }
+        
+        function runPerformanceTest() {
+            output('\n=== 性能测试 ===');
+            
+            const testSize = 10000;
+            const implementations = [
+                { name: '函数闭包', create: () => createStack() },
+                { name: '原型方式', create: () => new Stack() },
+                { name: 'ES6类', create: () => new window.Stack() }
+            ];
+            
+            implementations.forEach(impl => {
+                const stack = impl.create();
+                
+                const startPush = performance.now();
+                for (let i = 0; i < testSize; i++) {
+                    stack.push(i);
+                }
+                const pushTime = performance.now() - startPush;
+                
+                const startPop = performance.now();
+                for (let i = 0; i < testSize; i++) {
+                    stack.pop();
+                }
+                const popTime = performance.now() - startPop;
+                
+                output(`${impl.name}:`);
+                output(`  入栈 ${testSize} 次: ${pushTime.toFixed(2)}ms`);
+                output(`  出栈 ${testSize} 次: ${popTime.toFixed(2)}ms`);
+                output(`  总计: ${(pushTime + popTime).toFixed(2)}ms`);
+            });
+        }
+        
+        // 页面加载完成后的初始化
+        window.addEventListener('load', function() {
+            output('页面加载完成，可以开始测试！');
+            output('你可以使用上方的交互式界面测试三种堆栈实现，或运行自动测试。\n');
+        });
+    </script>
+</body>
+</html>
